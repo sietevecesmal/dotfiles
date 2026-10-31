@@ -7,6 +7,7 @@ set -u
 BIN_NAME=$(basename "$0")
 DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 DOTFILES_PRIVATE_DIR="${DOTFILES_PRIVATE_DIR:-$HOME/.dotfiles-private}"
+CLAUDE_CONTEXT_DIR="${CLAUDE_CONTEXT_DIR:-$HOME/.claude-context}"
 DOTFILES_LOCAL="$HOME/.dotfiles.local"
 PATH="$DOTFILES_DIR/bin:$PATH"
 export DOTFILES_DIR DOTFILES_PRIVATE_DIR
@@ -26,6 +27,7 @@ sub_help () {
   echo "   install [profile]  Set up this machine from scratch (profile: work | personal)"
   echo "   sync               Pull the repos, relink, install missing packages and tools"
   echo "   link               Symlink everything in home/ into \$HOME (backs up real files)"
+  echo "   claude             Pull ~/.claude-context (if cloned) and link it into ~/.claude"
   echo "   packages           Install packages from Brewfile + Brewfile.<profile>"
   echo "   tools              Install mise tools (~/.config/mise/config.toml)"
   echo "   doctor             Show drift: missing packages, extra packages, broken links"
@@ -197,6 +199,23 @@ sub_link () {
   rm -f "$wanted"
 }
 
+# Optional third repo, a private "Claude context" (global CLAUDE.md, settings,
+# per-project memory) with its own install.sh that links it into ~/.claude.
+# Skipped when it isn't cloned.
+sub_claude () {
+  if [ ! -d "$CLAUDE_CONTEXT_DIR/.git" ]; then
+    info "Claude context: not cloned ($(tildify "$CLAUDE_CONTEXT_DIR"))"
+    return 0
+  fi
+  info "Pulling $(tildify "$CLAUDE_CONTEXT_DIR")"
+  git -C "$CLAUDE_CONTEXT_DIR" pull --rebase --autostash || return 1
+  if [ -x "$CLAUDE_CONTEXT_DIR/install.sh" ]; then
+    "$CLAUDE_CONTEXT_DIR/install.sh"
+  else
+    warn "$(tildify "$CLAUDE_CONTEXT_DIR")/install.sh not found or not executable"
+  fi
+}
+
 sub_packages () {
   ensure_brew || { warn "Homebrew is not available"; return 1; }
   local brewfile
@@ -258,6 +277,7 @@ sub_install () {
   sub_packages || { warn "Package install failed; fix it and re-run '$BIN_NAME install'"; return 1; }
   setup_shell || return 1
   sub_link || return 1
+  sub_claude || warn "Claude context failed; fix it and run '$BIN_NAME claude'"
   sub_tools || return 1
 
   if is-macos; then
@@ -275,6 +295,7 @@ sub_sync () {
     git -C "$repo" pull --rebase --autostash || return 1
   done
   sub_link
+  sub_claude
   sub_packages
   sub_tools
 }
@@ -297,6 +318,14 @@ sub_doctor () {
   home_files | while read -r rel src; do
     [ "$(readlink "$HOME/$rel")" = "$src" ] || echo "  not linked: ~/$rel"
   done
+
+  if [ -d "$CLAUDE_CONTEXT_DIR" ]; then
+    info "Claude context: $(tildify "$CLAUDE_CONTEXT_DIR")"
+    [ "$(readlink "$HOME/.claude/CLAUDE.md")" = "$CLAUDE_CONTEXT_DIR/CLAUDE.md" ] ||
+      echo "  not linked: ~/.claude/CLAUDE.md (run '$BIN_NAME claude')"
+  else
+    info "Claude context: not cloned ($(tildify "$CLAUDE_CONTEXT_DIR"))"
+  fi
 
   if brew_shellenv; then
     combined=$(mktemp)

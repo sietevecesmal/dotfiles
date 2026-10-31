@@ -31,9 +31,10 @@ To rename the machine as part of the macOS defaults, add
 
 | Command | What it does |
 |---|---|
-| `dotfiles sync` | `git pull` both repos, relink, install anything missing from the Brewfiles and mise |
+| `dotfiles sync` | `git pull` the repos, relink, link the [Claude context](#claude-context), install anything missing from the Brewfiles and mise |
 | `dotfiles doctor` | Show drift: links not in place, packages missing or installed but not listed |
 | `dotfiles link` | Only relink (existing real files are moved to `~/.dotfiles-backup/`) |
+| `dotfiles claude` | Pull `~/.claude-context` (if cloned) and link it into `~/.claude` |
 | `dotfiles update` | Upgrade the OS, brew packages and mise tools |
 | `dotfiles profile [name]` | Show or set this machine's profile |
 
@@ -69,6 +70,15 @@ there, everything in it is used on top of this repo:
 
 Use it for things that shouldn't be public: your identity, work hosts and helpers, internal
 URLs. Real secrets (tokens, keys) belong in a password manager, not in either repo.
+
+## Claude context
+
+An optional third repo, also private, cloned to `~/.claude-context`: a global `CLAUDE.md`,
+Claude Code settings and per-project memory. It brings its own `install.sh`, which links
+everything into `~/.claude`; `dotfiles sync` and `dotfiles claude` pull it and run that script,
+and `dotfiles doctor` reports whether it's linked. To clone it on a new machine, export
+`CLAUDE_CONTEXT_REPO=<git url>` next to `DOTFILES_PRIVATE_REPO` before bootstrapping.
+This repo only knows how to find and run it; nothing from it lives here.
 
 ## Per-machine files (not in any repo)
 
