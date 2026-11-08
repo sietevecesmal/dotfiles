@@ -39,7 +39,7 @@ command -v thefuck >/dev/null && eval "$(thefuck --alias)"
 # zsh/*.zsh everywhere, zsh/profiles/<profile>.zsh for each of this machine's profiles
 for dotfiles_zsh_dir in "$DOTFILES_DIR/zsh" "$DOTFILES_PRIVATE_DIR/zsh"; do
   for dotfiles_zsh_file in "$dotfiles_zsh_dir"/*.zsh(N) \
-                           "$dotfiles_zsh_dir"/profiles/${^=DOTFILES_PROFILE}.zsh; do
+                           "$dotfiles_zsh_dir"/profiles/${^${(s:,:)DOTFILES_PROFILE}}.zsh; do
     [ -f "$dotfiles_zsh_file" ] && source "$dotfiles_zsh_file"
   done
 done

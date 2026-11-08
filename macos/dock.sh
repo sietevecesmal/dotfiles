@@ -1,7 +1,7 @@
 #!/bin/sh
 
-# DOTFILES_PROFILE can hold several profiles ("personal work")
-has_profile () { case " ${DOTFILES_PROFILE:-} " in *" $1 "*) return 0 ;; esac; return 1; }
+# DOTFILES_PROFILE can hold several profiles, comma-separated ("personal,work")
+has_profile () { case ",${DOTFILES_PROFILE:-}," in *",$1,"*) return 0 ;; esac; return 1; }
 
 dockutil --no-restart --remove all
 dockutil --no-restart --add "/Applications/Dia.app"

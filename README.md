@@ -10,12 +10,12 @@ Everything here is generic; anything personal or work-specific lives in a
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/sietevecesmal/dotfiles/main/bootstrap.sh)" -- work
 ```
 
-Use `personal` instead of `work` for the personal machine, or `personal work` for a machine
+Use `personal` instead of `work` for the personal machine, or `personal,work` for a machine
 that's both. To also clone the private overlay,
 export `DOTFILES_PRIVATE_REPO=<git url>` first (it needs access, e.g. SSH keys already set up;
 otherwise clone it later and run `dotfiles sync`).
 
-This clones the repo to `~/.dotfiles` and runs `dotfiles install <profile...>`, which:
+This clones the repo to `~/.dotfiles` and runs `dotfiles install <profiles>`, which:
 
 1. saves the profiles in `~/.dotfiles.local`
 2. installs the Xcode Command Line Tools (macOS) or the base build packages (Linux)
@@ -37,7 +37,7 @@ To rename the machine as part of the macOS defaults, add
 | `dotfiles link` | Only relink (existing real files are moved to `~/.dotfiles-backup/`) |
 | `dotfiles claude` | Pull `~/.claude-context` (if cloned) and link it into `~/.claude` |
 | `dotfiles update` | Upgrade the OS, brew packages and mise tools |
-| `dotfiles profile [name...]` | Show or set this machine's profiles (`dotfiles profile personal work`) |
+| `dotfiles profile [names]` | Show or set this machine's profiles, comma-separated (`dotfiles profile personal,work`) |
 
 To add a config file: move it into `home/` at the same path it has under `~`
 (`~/.config/foo/bar` → `home/.config/foo/bar`) and run `dotfiles link`.
