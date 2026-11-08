@@ -1,20 +1,32 @@
 # Personal packages, installed on top of Brewfile when DOTFILES_PROFILE=personal
 
+brew "mas"
 brew "qemu"
 brew "scummvm"
 
 if OS.mac?
   cask "ankerwork"
   cask "balenaetcher"
+  cask "blip"
   cask "calibre"
+  cask "creality-print"
   cask "cursor"
+  cask "elgato-stream-deck"
+  cask "epic-games"
   cask "google-chrome"
+  cask "logi-options+"
   cask "nordpass"
+  cask "nordvpn"
   cask "notion"
   cask "plex"
   cask "realvnc-connect-viewer"
   cask "steam"
+  cask "tailscale-app"
   cask "telegram"
   cask "transmission"
+  cask "ultimaker-cura"
   cask "zoom"
+
+  mas "MEGAVPN", id: 6456784858
+  mas "PhotoSort", id: 6739038077
 end

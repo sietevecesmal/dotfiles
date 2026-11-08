@@ -24,6 +24,7 @@ if OS.mac?
   brew "docker"
   brew "docker-buildx"
 
+  cask "dbeaver-community"
   cask "headlamp"
   cask "lastpass"
   cask "lens"
