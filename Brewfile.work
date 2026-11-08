@@ -1,4 +1,4 @@
-# Work packages, installed on top of Brewfile when DOTFILES_PROFILE=work
+# Work packages, installed on top of Brewfile when the work profile is set
 
 tap "arttor/tap"
 tap "cue-lang/tap"

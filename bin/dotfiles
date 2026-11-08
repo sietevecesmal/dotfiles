@@ -24,14 +24,14 @@ sub_help () {
   echo "Usage: $BIN_NAME <command>"
   echo
   echo "Commands:"
-  echo "   install [profile]  Set up this machine from scratch (profile: work | personal)"
+  echo "   install [profiles] Set up this machine from scratch (profiles: work, personal)"
   echo "   sync               Pull the repos, relink, install missing packages and tools"
   echo "   link               Symlink everything in home/ into \$HOME (backs up real files)"
   echo "   claude             Pull ~/.claude-context (if cloned) and link it into ~/.claude"
-  echo "   packages           Install packages from Brewfile + Brewfile.<profile>"
+  echo "   packages           Install packages from Brewfile + each Brewfile.<profile>"
   echo "   tools              Install mise tools (~/.config/mise/config.toml)"
   echo "   doctor             Show drift: missing packages, extra packages, broken links"
-  echo "   profile [name]     Show or set this machine's profile"
+  echo "   profile [name...]  Show or set this machine's profiles"
   echo "   update             Update OS, brew packages and mise tools"
   echo "   clean              Clean up brew caches"
   echo "   macos              Apply macOS system defaults"
@@ -73,12 +73,14 @@ home_files () {
   rm -f "$seen"
 }
 
-# Brewfiles to install: common + profile, from the public repo and the overlay
+# Brewfiles to install: common + one per profile, from the public repo and the overlay
 brewfiles () {
-  local repo
+  local repo profile
   for repo in $(repo_dirs); do
     [ -f "$repo/Brewfile" ] && echo "$repo/Brewfile"
-    [ -n "$DOTFILES_PROFILE" ] && [ -f "$repo/Brewfile.$DOTFILES_PROFILE" ] && echo "$repo/Brewfile.$DOTFILES_PROFILE"
+    for profile in $DOTFILES_PROFILE; do
+      [ -f "$repo/Brewfile.$profile" ] && echo "$repo/Brewfile.$profile"
+    done
   done
   return 0
 }
@@ -123,22 +125,26 @@ linux_base_packages () {
   fi
 }
 
+# A machine can have several profiles (e.g. "personal work"), stored space-separated
 sub_profile () {
   if [ $# -eq 0 ]; then
     echo "${DOTFILES_PROFILE:-(none)}"
     return
   fi
-  local repo known=
-  for repo in $(repo_dirs); do
-    [ -f "$repo/Brewfile.$1" ] || [ -f "$repo/zsh/profiles/$1.zsh" ] && known=1
+  local profile repo known
+  for profile in "$@"; do
+    known=
+    for repo in $(repo_dirs); do
+      [ -f "$repo/Brewfile.$profile" ] || [ -f "$repo/zsh/profiles/$profile.zsh" ] && known=1
+    done
+    if [ -z "$known" ]; then
+      echo "Unknown profile '$profile' (no Brewfile.$profile or zsh/profiles/$profile.zsh)" >&2
+      return 1
+    fi
   done
-  if [ -z "$known" ]; then
-    echo "Unknown profile '$1' (no Brewfile.$1 or zsh/profiles/$1.zsh)" >&2
-    return 1
-  fi
-  set_local DOTFILES_PROFILE "$1"
-  DOTFILES_PROFILE="$1"
-  info "Profile set to $1 (open a new shell to pick it up)"
+  set_local DOTFILES_PROFILE "$*"
+  DOTFILES_PROFILE="$*"
+  info "Profiles set to $* (open a new shell to pick them up)"
 }
 
 # If any ancestor of ~/<rel> is a symlink into the repo (older layouts linked
@@ -257,7 +263,7 @@ setup_shell () {
 
 sub_install () {
   if [ $# -gt 0 ]; then
-    sub_profile "$1" || return 1
+    sub_profile "$@" || return 1
   elif [ -z "$DOTFILES_PROFILE" ]; then
     warn "No profile set: only common packages will be installed (use '$BIN_NAME install work|personal')"
   fi
@@ -306,7 +312,7 @@ sub_doctor () {
   if [ -z "$DOTFILES_PROFILE" ]; then
     warn "No profile set (run '$BIN_NAME profile work|personal')"
   else
-    info "Profile: $DOTFILES_PROFILE"
+    info "Profiles: $DOTFILES_PROFILE"
   fi
   if [ -d "$DOTFILES_PRIVATE_DIR" ]; then
     info "Private overlay: $(tildify "$DOTFILES_PRIVATE_DIR")"

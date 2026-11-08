@@ -10,13 +10,14 @@ Everything here is generic; anything personal or work-specific lives in a
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/sietevecesmal/dotfiles/main/bootstrap.sh)" -- work
 ```
 
-Use `personal` instead of `work` for the personal machine. To also clone the private overlay,
+Use `personal` instead of `work` for the personal machine, or `personal work` for a machine
+that's both. To also clone the private overlay,
 export `DOTFILES_PRIVATE_REPO=<git url>` first (it needs access, e.g. SSH keys already set up;
 otherwise clone it later and run `dotfiles sync`).
 
-This clones the repo to `~/.dotfiles` and runs `dotfiles install <profile>`, which:
+This clones the repo to `~/.dotfiles` and runs `dotfiles install <profile...>`, which:
 
-1. saves the profile in `~/.dotfiles.local`
+1. saves the profiles in `~/.dotfiles.local`
 2. installs the Xcode Command Line Tools (macOS) or the base build packages (Linux)
 3. installs Homebrew and the packages in the Brewfiles
 4. installs oh-my-zsh and makes zsh the login shell
@@ -36,7 +37,7 @@ To rename the machine as part of the macOS defaults, add
 | `dotfiles link` | Only relink (existing real files are moved to `~/.dotfiles-backup/`) |
 | `dotfiles claude` | Pull `~/.claude-context` (if cloned) and link it into `~/.claude` |
 | `dotfiles update` | Upgrade the OS, brew packages and mise tools |
-| `dotfiles profile [name]` | Show or set this machine's profile |
+| `dotfiles profile [name...]` | Show or set this machine's profiles (`dotfiles profile personal work`) |
 
 To add a config file: move it into `home/` at the same path it has under `~`
 (`~/.config/foo/bar` → `home/.config/foo/bar`) and run `dotfiles link`.
@@ -48,9 +49,9 @@ To add a package: add it to the right Brewfile, commit, and `dotfiles sync` on t
 ```
 home/                 mirror of ~ — every file here is symlinked to the same path under ~
 zsh/*.zsh             shell config for every machine
-zsh/profiles/*.zsh    shell config for one profile
+zsh/profiles/*.zsh    shell config for one profile (all of the machine's profiles are loaded)
 Brewfile              packages for every machine (formulae also install on Linux)
-Brewfile.<profile>    extra packages for one profile (work, personal)
+Brewfile.<profile>    extra packages for one profile (work, personal); all of the machine's are installed
 macos/                macOS defaults and Dock (skipped on Linux)
 bin/                  the `dotfiles` command and small helpers, on PATH
 bootstrap.sh          entry point for a new machine

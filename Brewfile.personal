@@ -1,4 +1,4 @@
-# Personal packages, installed on top of Brewfile when DOTFILES_PROFILE=personal
+# Personal packages, installed on top of Brewfile when the personal profile is set
 
 brew "mas"
 brew "qemu"
