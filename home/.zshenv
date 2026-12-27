@@ -7,3 +7,5 @@ export DOTFILES_PRIVATE_DIR="$HOME/.dotfiles-private"
 [ -f "$HOME/.dotfiles.local" ] && source "$HOME/.dotfiles.local"
 
 path=("$DOTFILES_DIR/bin" $path)
+# Share Terraform providers across all Terragrunt units instead of one copy per .terragrunt-cache
+export TG_PROVIDER_CACHE=1
